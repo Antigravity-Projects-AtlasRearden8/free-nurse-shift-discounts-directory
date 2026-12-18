@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Nurse Shift Discounts Directory</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Free Nurse Shift Discounts Directory</h1>
+      <p class="subtitle">
+        Standing, year-round discounts and freebies for nurses and allied healthcare workers—organized by
+        <strong>verification method</strong> so you never waste time on expired blog lists.
+      </p>
+    </header>
+
+    <section class="controls" aria-label="Filter discounts">
+      <input
+        id="search"
+        class="search-input"
+        type="search"
+        placeholder="Search brand, offer, or notes (e.g., Brooks, scrubs, CEUs)..."
+        aria-label="Search discounts"
+      />
+
+      <div class="filter-group" id="verification-filters">
+        <span class="filter-label">Verification:</span>
+        <button class="pill active" data-verification="All">All</button>
+        <button class="pill" data-verification="ID.me">ID.me</button>
+        <button class="pill" data-verification="Badge / SheerID">Badge / SheerID</button>
+        <button class="pill" data-verification=".edu / .org Email">.edu / .org Email</button>
+      </div>
+
+      <div class="filter-group" id="category-filters">
+        <span class="filter-label">Category:</span>
+        <button class="pill active" data-category="All">All</button>
+        <button class="pill" data-category="Footwear">Footwear</button>
+        <button class="pill" data-category="Scrubs">Scrubs</button>
+        <button class="pill" data-category="Travel">Travel</button>
+        <button class="pill" data-category="Software">Software</button>
+        <button class="pill" data-category="CEUs">CEUs</button>
+      </div>
+    </section>
+
+    <div class="count" id="result-count"></div>
+    <section class="grid" id="cards" aria-live="polite"></section>
+
+    <footer>
+      Built by <strong>Asdale Dynamics, LLC</strong> &middot; MIT License &middot;
+      Local-first, ad-free directory. See <code>docs/</code> for full verification playbooks.
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const state = {
+      search: "",
+      verification: "All",
+      category: "All"
+    };
+
+    const cardsEl = document.getElementById("cards");
+    const countEl = document.getElementById("result-count");
+    const searchEl = document.getElementById("search");
+
+    function badgeClass(verification) {
+      if (verification === "ID.me") return "badge-idme";
+      if (verification === "Badge / SheerID") return "badge-sheer";
+      return "badge-edu";
+    }
+
+    function render() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = DISCOUNTS.filter((item) => {
+        const matchVer = state.verification === "All" || item.verification === state.verification;
+        const matchCat = state.category === "All" || item.category === state.category;
+        const matchQuery =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.offer.toLowerCase().includes(q) ||
+          item.notes.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchVer && matchCat && matchQuery;
+      });
+
+      countEl.textContent = `Showing ${filtered.length} of ${DISCOUNTS.length} standing offers`;
+      cardsEl.innerHTML = filtered
+        .map(
+          (item) => `
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">${item.name}</h2>
+            <span class="badge ${badgeClass(item.verification)}">${item.verification}</span>
+          </div>
+          <div class="category-tag">${item.category}</div>
+          <div class="offer">${item.offer}</div>
+          <p class="notes">${item.notes}</p>
+        </article>`
+        )
+        .join("");
+    }
+
+    searchEl.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("verification-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-verification]");
+      if (!btn) return;
+      state.verification = btn.dataset.verification;
+      document.querySelectorAll("#verification-filters .pill").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+
+    document.getElementById("category-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-category]");
+      if (!btn) return;
+      state.category = btn.dataset.category;
+      document.querySelectorAll("#category-filters .pill").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
